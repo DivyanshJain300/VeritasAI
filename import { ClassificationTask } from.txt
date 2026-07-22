@@ -1,0 +1,208 @@
+import { ClassificationTask } from '../types';
+
+export interface QuizQuestion {
+  id: string;
+  task: ClassificationTask;
+  text: string;
+  category: string;
+  correctLabel: 'spam' | 'ham' | 'fake' | 'real';
+  difficulty: 'easy' | 'medium' | 'tricky';
+  redFlags: string[];
+  explanation: string;
+}
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  // --- SPAM / HAM QUESTIONS ---
+  {
+    id: 'q_s1',
+    task: 'spam',
+    text: 'ALERT: Your Netflix subscription payment failed! Update your billing info within 2 hours or your account will be deleted permanently: http://netflix-billing-renew-check.com/login',
+    category: 'Phishing Email / SMS',
+    correctLabel: 'spam',
+    difficulty: 'easy',
+    redFlags: [
+      'Artificial sense of extreme urgency ("within 2 hours")',
+      'Threat of account deletion',
+      'Suspicious non-official domain (netflix-billing-renew-check.com instead of netflix.com)'
+    ],
+    explanation: 'Scammers create panic by threatening immediate account deletion and redirecting you to spoofed domains designed to steal login and payment credentials.'
+  },
+  {
+    id: 'q_s2',
+    task: 'spam',
+    text: 'Hi David, your package from Amazon (Tracking #402-88192) has been delivered to your front porch. Rate your delivery experience in the Amazon app.',
+    category: 'E-commerce Notification',
+    correctLabel: 'ham',
+    difficulty: 'easy',
+    redFlags: [],
+    explanation: 'This is a genuine transactional alert. It uses personal customization, standard tracking numbers, and directs you to open the official app without asking for credentials or suspicious links.'
+  },
+  {
+    id: 'q_s3',
+    task: 'spam',
+    text: 'INTERNAL ANNOUNCEMENT: Please complete the mandatory Q3 Cybersecurity Awareness training module by Friday, October 15. Access the module via the HR intranet portal.',
+    category: 'Corporate Memo',
+    correctLabel: 'ham',
+    difficulty: 'medium',
+    redFlags: [],
+    explanation: 'Legitimate workplace emails mention standard business processes, internal portals, and specific workplace deadlines without pressure tactics or external payment links.'
+  },
+  {
+    id: 'q_s4',
+    task: 'spam',
+    text: 'URGENT TAX ALERT: IRS final notice! You owe $2,410 in unpaid back taxes. A warrant for your arrest will be issued in 24 hours unless you pay immediately with Apple Gift Cards.',
+    category: 'Government Impersonation',
+    correctLabel: 'spam',
+    difficulty: 'easy',
+    redFlags: [
+      'Demand for payment via Gift Cards (a universal scam indicator)',
+      'Threat of legal arrest',
+      'IRS never demands immediate untraceable payment via phone or SMS'
+    ],
+    explanation: 'Government agencies like the IRS or Police never demand immediate payments via prepaid gift cards, wire transfers, or cryptocurrency.'
+  },
+  {
+    id: 'q_s5',
+    task: 'spam',
+    text: 'Hey Marcus, I left my jacket at your apartment yesterday after the game. Are you home tonight so I can swing by around 7 PM to pick it up?',
+    category: 'Personal SMS',
+    correctLabel: 'ham',
+    difficulty: 'easy',
+    redFlags: [],
+    explanation: 'Natural personal correspondence with specific context, conversational grammar, and no calls-to-action involving links or financial requests.'
+  },
+  {
+    id: 'q_s6',
+    task: 'spam',
+    text: 'Your Bank of America account security setting was updated from device iPhone 14 in Chicago, IL. If this was NOT you, tap http://bofa-alert-sec.net to lock account.',
+    category: 'Banking Smishing',
+    correctLabel: 'spam',
+    difficulty: 'tricky',
+    redFlags: [
+      'Lookalike domain name (bofa-alert-sec.net)',
+      'Plausible security alert wording designed to provoke knee-jerk panic'
+    ],
+    explanation: 'Tricky phishing texts use realistic alert copy. Always inspect the domain name carefully or navigate directly to your bank\'s official mobile application.'
+  },
+  {
+    id: 'q_s7',
+    task: 'spam',
+    text: 'Your two-factor authentication code for Google is G-940218. Never share this code with anyone. Google employees will never ask for this code.',
+    category: 'Authentication OTP',
+    correctLabel: 'ham',
+    difficulty: 'medium',
+    redFlags: [],
+    explanation: 'Official OTP messages explicitly warn against sharing the code and contain no external tracking links.'
+  },
+  {
+    id: 'q_s8',
+    task: 'spam',
+    text: 'SECRET OFFER: Double your Crypto investment in 10 minutes! Our AI automated quantum algorithm guarantees 200% ROI. Transfer 0.05 ETH to 0x39f... now to claim!',
+    category: 'Cryptocurrency Scam',
+    correctLabel: 'spam',
+    difficulty: 'easy',
+    redFlags: [
+      'Guaranteed high returns with zero risk',
+      'Buzzword stacking ("Quantum AI automated")',
+      'Immediate transfer request to an anonymous crypto wallet'
+    ],
+    explanation: 'No investment can legitimately guarantee short-term exponential profits or zero risk. "Guaranteed returns" is a textbook Ponzi/fraud marker.'
+  },
+
+  // --- FAKE NEWS vs REAL NEWS QUESTIONS ---
+  {
+    id: 'q_f1',
+    task: 'fakenews',
+    text: 'MIRACLE CURE DISCOVERED: Drinking 3 tablespoons of raw coconut oil blended with cayenne pepper completely dissolves kidney stones in 12 hours! Oncologists and hospital networks are desperate to suppress this free cure to save their profits!',
+    category: 'Health & Medical',
+    correctLabel: 'fake',
+    difficulty: 'easy',
+    redFlags: [
+      'Sensational "Miracle Cure" claims',
+      'Villainization of medical establishment ("Doctors trying to hide this")',
+      'No peer-reviewed scientific studies cited'
+    ],
+    explanation: 'Medical hoaxes use conspiratorial framing ("Doctors hate this trick!") to sell unproven home remedies without rigorous scientific evidence.'
+  },
+  {
+    id: 'q_f2',
+    task: 'fakenews',
+    text: 'The James Webb Space Telescope detected atmospheric water vapor, carbon dioxide, and silicate cloud layers on exoplanet WASP-107b, according to research published in the journal Nature Astronomy.',
+    category: 'Space & Astronomy',
+    correctLabel: 'real',
+    difficulty: 'easy',
+    redFlags: [],
+    explanation: 'Real scientific journalism cites specific instruments (James Webb Space Telescope), explicit subjects (WASP-107b), and accredited peer-reviewed publications (Nature Astronomy).'
+  },
+  {
+    id: 'q_f3',
+    task: 'fakenews',
+    text: 'SHOCKING LEAK: Secret satellite imagery reveals the Moon is actually a hollow artificial structure constructed by ancient civilizations 10,000 years ago!',
+    category: 'Conspiracy Headline',
+    correctLabel: 'fake',
+    difficulty: 'easy',
+    redFlags: [
+      'Extreme sensationalism ("SHOCKING LEAK")',
+      'Absurd claim violating basic laws of physics and astrophysics',
+      'Anonymous unverified "secret leak" source'
+    ],
+    explanation: 'Fake news headlines rely on emotionally charged uppercase words and extraordinary claims without verifiable primary documentation.'
+  },
+  {
+    id: 'q_f4',
+    task: 'fakenews',
+    text: 'The U.S. Labor Department reported that consumer prices rose 0.2% last month, bringing the annualized inflation rate to 2.9%, matching consensus estimates from surveyed economists.',
+    category: 'Financial Journalism',
+    correctLabel: 'real',
+    difficulty: 'medium',
+    redFlags: [],
+    explanation: 'Legitimate economic news uses neutral tone, precise statistical metrics, and references official statistical bodies like the U.S. Labor Department.'
+  },
+  {
+    id: 'q_f5',
+    task: 'fakenews',
+    text: 'BREAKING: World Health Organization accidentally confirms that 5G cellular frequencies cause immediate viral mutations in domestic pets!',
+    category: 'Technology Hoax',
+    correctLabel: 'fake',
+    difficulty: 'medium',
+    redFlags: [
+      'False attribution to reputable organization (WHO)',
+      'Pseudoscientific blending of electromagnetic spectrum and viral genetics',
+      'All-caps "BREAKING" trigger'
+    ],
+    explanation: 'Fake news often fabricates statements from trusted international bodies like the WHO or UN to manufacture false credibility.'
+  },
+  {
+    id: 'q_f6',
+    task: 'fakenews',
+    text: 'Japanese researchers at Kyoto University developed a bio-compatible dental gel that stimulates natural tooth enamel regrowth in clinical trials, according to a report in Science Advances.',
+    category: 'Biotech Breakthrough',
+    correctLabel: 'real',
+    difficulty: 'tricky',
+    redFlags: [],
+    explanation: 'While the headline sounds futuristic, it reports a genuine scientific study with neutral language, specific research institutions (Kyoto University), and peer-reviewed journals.'
+  },
+  {
+    id: 'q_f7',
+    task: 'fakenews',
+    text: 'Billionaire Tech Founder admits during podcast interview that all smartphones contain secret microphone chips recording private conversations even when powered off!',
+    category: 'Privacy Clickbait',
+    correctLabel: 'fake',
+    difficulty: 'tricky',
+    redFlags: [
+      'Unsubstantiated clickbait quote attribution',
+      'Technical improbability (chips operating without battery circuit energy)'
+    ],
+    explanation: 'Clickbait outlets invent out-of-context quotes from prominent tech figures to monetize privacy paranoia.'
+  },
+  {
+    id: 'q_f8',
+    task: 'fakenews',
+    text: 'The European Central Bank maintained its benchmark interest rates at current levels following its quarterly governing council meeting in Frankfurt.',
+    category: 'International Economics',
+    correctLabel: 'real',
+    difficulty: 'easy',
+    redFlags: [],
+    explanation: 'Official economic news reports routine central bank actions with measured, factual, objective terminology.'
+  }
+];
